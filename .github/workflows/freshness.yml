@@ -30,7 +30,7 @@ jobs:
   drift:
     name: Pinned configs against Hugging Face
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.pin == '' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -48,7 +48,7 @@ jobs:
   pin:
     name: Pin configs from Hugging Face
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.pin != '' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
