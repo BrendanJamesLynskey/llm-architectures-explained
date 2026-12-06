@@ -17,6 +17,7 @@ import { AnimationPanel } from "@/components/anim/AnimationPanel";
 import { useStepper } from "@/components/anim/useStepper";
 import { useWidth } from "@/components/anim/useTween";
 import { Segmented, Stat } from "@/components/ui/Controls";
+import { ColourKey } from "@/components/ui/ColourKey";
 import { MOE, moeCaption, moeRouting } from "@/lib/chapters/visuals";
 import { OKABE_ITO } from "@/lib/viz/palette";
 
@@ -225,6 +226,18 @@ export default function MoeRoutingWidget({
               strokeWidth={2}
             />
           </svg>
+          <ColourKey
+            items={[
+              {
+                label:
+                  "Token to expert, in the expert's colour (fainter: smaller gate weight)",
+                colour: "#a3a3a3",
+                mark: "line",
+              },
+              { label: "Load above the mean", colour: OKABE_ITO.vermillion },
+              { label: "Load at or below the mean", colour: OKABE_ITO.blue },
+            ]}
+          />
         </div>
       }
       stats={
