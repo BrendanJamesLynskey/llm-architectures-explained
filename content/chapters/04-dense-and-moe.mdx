@@ -34,8 +34,7 @@ The design space has four knobs, and the interactive has a slider for each:
   token to 2 of 8 experts, each as wide as a dense FFN. Among this data
   set's MoE models released since 2025, routing to 8 experts is by far the
   most common choice, out of pools of 8 to 896 experts.
-- **Expert width (granularity).** DeepSeekMoE split experts finely ("$mN$"
-  narrow experts, "$mK$" of them active) so the router can combine them
+- **Expert width (granularity).** DeepSeekMoE split experts finely ("$mN$" narrow experts, "$mK$" of them active: $N$ and $K$ being the expert and active counts before splitting, and $m$ the number of pieces each is split into) so the router can combine them
   more flexibly. At the same active width, finer experts make many more
   combinations.
 - **Shared experts**, which every token uses, to hold common knowledge so

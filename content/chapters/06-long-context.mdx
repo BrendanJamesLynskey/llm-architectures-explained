@@ -84,10 +84,9 @@ $$
 with $e_\ell$ values per token in layer $\ell$ and $b$, $b_s$ bytes per
 value. Only the first term grows without bound, so for long $t$ the cache
 is set by the number of full-attention layers and their $e_\ell$, which is
-what MLA ($e_\ell = 576$ against GQA's $2 n_{kv} d_h$) and DeepSeek V4's
+what MLA ($e_\ell = 576$ against GQA's $2 n_{kv} d_h$, for $n_{kv}$ key/value heads of $d_h$ values) and DeepSeek V4's
 compression shrink. Decode FLOPs follow the entries each query reads: $t$
-in $\mathcal{F}$, $\min(t, W)$ in $\mathcal{W}$, the indexer's top-$k$ with
-sparse attention.
+in $\mathcal{F}$, $\min(t, W)$ in $\mathcal{W}$, the indexer's top-$k$ (its $k$ best-scoring cached tokens) with sparse attention.
 
 </Layer>
 
@@ -183,8 +182,8 @@ state = state + stateElems(spec, run);
 - At 1M tokens even the most frugal models spend most of a decode step on token mixing.
 
 <Keep>
-  Full-attention decode at context $T$: cache $\propto T$, attention FLOPs per
-  token $\propto T$.
+  Full-attention decode at context $T$ (the number of cached tokens): cache
+  $\propto T$, attention FLOPs per token $\propto T$.
 </Keep>
 
 </Remember>

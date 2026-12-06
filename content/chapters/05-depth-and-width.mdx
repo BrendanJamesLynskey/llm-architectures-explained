@@ -61,8 +61,7 @@ $$
 
 with $l$ layers and $b$ bytes per value. Parameters scale as $l d^2$, the
 cache as $l$ alone. A decode step costs $2P_{\text{active}}$ FLOPs for the
-matrix multiplications plus $4 n_h d_h\, t = 4 d\, t$ per layer at context
-$t$, so the attention share is roughly $\dfrac{4 l d t}{2 P + 4 l d t}$,
+matrix multiplications ($P_{\text{active}}$ the parameters one token uses) plus $4 n_h d_h\, t = 4 d\, t$ per layer at context $t$ (the number of cached tokens), so with $P$ the total parameter count the attention share is roughly $\dfrac{4 l d t}{2 P + 4 l d t}$,
 which grows with $l$ at a fixed $P$.
 
 </Layer>
@@ -159,8 +158,7 @@ statements are the cited papers'.
 - Depth costs latency: layers run in sequence for every token.
 
 <Keep>
-  Cache per token $= 2 L h_{\text{KV}} d_{\text{head}}$ values: depth, not
-  width.
+  Cache per token $= 2 L h_{\text{KV}} d_{\text{head}}$ values ($L$ layers, $h_{\text{KV}}$ key/value heads of $d_{\text{head}}$ values): depth, not width.
 </Keep>
 
 </Remember>
