@@ -92,7 +92,7 @@ takes up.
 <Layer kind="maths">
 
 RoPE writes position $m$ into a query $q$ (and a key) by rotating each pair
-$(q_{2i}, q_{2i+1})$, $0 \le i < d/2$:
+$(q_{2i}, q_{2i+1})$, $0 \le i < d/2$, where $d$ is the head's width (the rotated part of it) and $\theta$ the base:
 
 $$
 \begin{pmatrix} q'_{2i} \\ q'_{2i+1} \end{pmatrix}
@@ -102,7 +102,7 @@ $$
 \qquad \omega_i = \theta^{-2i/d}.
 $$
 
-Rotations compose, so $q'_m \cdot k'_n$ depends on $m - n$ only. Pair $i$
+Rotations compose, so $q'_m \cdot k'_n$ (the rotated query at position $m$ dotted with the rotated key at position $n$) depends on $m - n$ only. Pair $i$
 has wavelength $\lambda_i = 2\pi/\omega_i = 2\pi\theta^{2i/d}$; the
 interactive counts the pairs with $\lambda_i$ greater than the context
 length. With partial RoPE, $d$ is the rotated fraction of the head,

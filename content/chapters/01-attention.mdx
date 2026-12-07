@@ -100,23 +100,19 @@ Per token, summed over $l$ layers, a softmax-attention cache holds
 | Window $W$ | $2\,n_{kv}\,d_h\,l$, for the last $W$ tokens only |
 
 for $n_h$ query heads of dimension $d_h$, $n_{kv}$ key/value heads, a
-compressed latent of $d_c$ values and a decoupled rotary key of $d_h^R$.
+compressed latent of $d_c$ values and a decoupled rotary key of $d_h^R$ values, over $l$ layers.
 For the Llama 3 8B body ($l = 32$, $n_h = 32$, $n_{kv} = 8$, $d_h = 128$)
 in BF16 that is 512 KiB per token for MHA, 128 KiB for GQA, 16 KiB for MQA
 and, with DeepSeek-V3's latent sizes ($d_c = 512$, $d_h^R = 64$), 36 KiB
 for MLA.
 
 A linear-attention or state-space layer instead keeps a state of fixed
-size: $h \cdot d_k \cdot d_v$ for a Gated DeltaNet layer with $h$ value
-heads, $h \cdot d_h \cdot N$ for a Mamba-2 layer with state size $N$, plus
+size: $h \cdot d_k \cdot d_v$ for a Gated DeltaNet layer with $h$ value heads (key width $d_k$, value width $d_v$), $h \cdot d_h \cdot N$ for a Mamba-2 layer with state size $N$, plus
 a few tokens of convolution history. That is why the hybrids' curves
 flatten.
 
-Decode FLOPs per token at context $t$ are $2P_{\text{active}}$ for the
-matrix multiplications, plus, per attention layer, $2 n_h (d_k + d_v)$ for
-each cached token the query reads: $t$ for full attention, $\min(t, W)$ in
-a window, and the indexer's top-$k$ for sparse attention (whose indexer
-still scores all $t$ tokens with $2 h_I d_I$ FLOPs each).
+Decode FLOPs per token at context $t$ (the number of cached tokens) are $2P_{\text{active}}$ for the matrix multiplications, where $P_{\text{active}}$ is the number of parameters one token uses, plus, per attention layer, $2 n_h (d_k + d_v)$ for each cached token the query reads ($d_k$ and $d_v$ are the key and value widths per head): $t$ for full attention, $\min(t, W)$ in
+a window, and the indexer's top-$k$ (the $k$ best-scoring cached tokens) for sparse attention, whose indexer still scores all $t$ tokens with $2 h_I d_I$ FLOPs each ($h_I$ indexer heads of width $d_I$).
 
 </Layer>
 
@@ -225,7 +221,7 @@ Qwen3-Next's. Parameter counts differ because the mixers' weights differ.
 
 <Keep>
   KV cache per token per layer $= 2 \cdot h_{\text{KV}} \cdot d_{\text{head}}$
-  values for GQA; MHA has $h_{\text{KV}} = h$.
+  values for GQA, with $h_{\text{KV}}$ key/value heads of $d_{\text{head}}$ values each; MHA has $h_{\text{KV}} = h$, the number of query heads.
 </Keep>
 
 </Remember>

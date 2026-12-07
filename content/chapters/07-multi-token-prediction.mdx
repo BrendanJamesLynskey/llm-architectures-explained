@@ -72,14 +72,14 @@ $$
 
 At batch 1 a decode step is memory-bound: its time is about the bytes it
 reads, $B_{\text{main}}$ (active weights plus the KV cache) plus $D$
-modules of $P_{\text{MTP}}$ weights. The speed-up over plain decoding is
+modules of $P_{\text{MTP}}$ weights each ($E[\cdot]$ is the expected value). The speed-up $S$ over plain decoding is
 
 $$
 S = \frac{E[\text{tokens}]\; B_{\text{main}}}{B_{\text{main}} + D\, P_{\text{MTP}}\, b},
 $$
 
 with $b$ bytes per weight. One module is a block's mixer and active FFN,
-the $d \times 2d$ projection that merges the state with the next token's
+the $d \times 2d$ projection ($d$ the model width) that merges the state with the next token's
 embedding, and its norms.
 
 </Layer>

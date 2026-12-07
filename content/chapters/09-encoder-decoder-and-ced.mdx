@@ -33,7 +33,7 @@ plus the decoder's key/value projections: prefill does about half the work
 (the paper: it "nearly halves prefill computation", p. 8; 8B parameters
 activated per token at prefill against 16B at decode). Decode still runs
 the whole model. The decoder's sliding-window layers need their own recent
-keys and values, so the last $n_{\text{win}} = 128$ prompt tokens are
+keys and values, so the last $n_{\text{win}} = 128$ prompt tokens (the replay window) are
 replayed through the decoder, an approximation the paper simulates during
 post-training (section 3.2.2, p. 20). The idea, the paper says, was
 inspired by YOCO (Sun et al., 2024), whose "self-decoder" builds a cache
@@ -109,7 +109,7 @@ fit.
 <Layer kind="maths">
 
 With $L$ layers split into $E$ encoder and $L - E$ decoder layers, a
-prompt of $N$ tokens costs, in matrix-multiplication FLOPs,
+prompt of $N$ tokens costs, in matrix-multiplication FLOPs ($F_{\text{prefill}}^{\text{CED}}$, with $P_{\text{layer}}$ the parameters of one layer),
 
 $$
 F_{\text{prefill}}^{\text{CED}} \approx 2N\big(E\,P_{\text{layer}} + (L - E)\,P_{KV}\big) + 2\min(N, W)\,(L - E)\,P_{\text{layer}},
@@ -121,8 +121,7 @@ $N \gg W$ and $E = L/2$ the ratio tends to $\tfrac12 + P_{KV}/(2P_{\text{layer}}
 (ignoring the output head). For the 70B proxy, section 16 counts 34.90B
 parameters per prompt token (the encoder plus 0.67B of decoder K/V
 projections) against 69.50B per decode token, output head included: 0.502.
-The paper writes
-the same saving as prefill going from $O(NL)$ to $O(NL/2 + n_{\text{win}} L/2)$
+The paper writes the same saving as prefill going from $O(NL)$ to $O(NL/2 + n_{\text{win}} L/2)$, the order of growth in $N$ and $L$,
 (section 2.2, p. 9).
 
 </Layer>

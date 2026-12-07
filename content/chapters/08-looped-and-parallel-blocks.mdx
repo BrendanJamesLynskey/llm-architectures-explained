@@ -59,9 +59,7 @@ $$
 F_{\text{decode}} = 2 P_{\text{matmul}} + (R - 1)\, 2 P_{\text{stack}} + R\, A(t),
 $$
 
-where $P_{\text{stack}}$ excludes the output head and the embedding
-(computed once per token) and $A(t)$ is one pass's attention at context
-$t$. The cache is $R$ times one pass's with a cache per pass, and one
+where $F_{\text{decode}}$ is the decode FLOPs per token, $P_{\text{matmul}}$ the parameters used in matrix multiplications, $P_{\text{stack}}$ the parameters of one pass of the stack (excluding the output head and the embedding, computed once per token), and $A(t)$ one pass's attention at context $t$, the number of cached tokens. The cache is $R$ times one pass's with a cache per pass, and one
 pass's when they share it.
 
 The two block layouts are, sequential,
@@ -73,8 +71,10 @@ $$
 and parallel,
 
 $$
-y = x + \mathrm{Attn}(\mathrm{LN}(x)) + \mathrm{FFN}(\mathrm{LN}(x)).
+y = x + \mathrm{Attn}(\mathrm{LN}(x)) + \mathrm{FFN}(\mathrm{LN}(x)),
 $$
+
+where $x$ is the block's input, $y$ its output, $x'$ the stream between the two sub-blocks, $\mathrm{LN}$ a normalisation layer, $\mathrm{Attn}$ the attention sub-block and $\mathrm{FFN}$ the feed-forward one.
 
 </Layer>
 
@@ -160,7 +160,8 @@ if (loops > 1) {
 - Both rearrange blocks rather than change what a block computes.
 
 <Keep>
-  Looping $k$ times: parameters ×1, decode FLOPs ×$k$, naive cache ×$k$.
+  Looping $k$ times (each pass reusing the same layers): parameters ×1, decode
+  FLOPs ×$k$, naive cache ×$k$.
 </Keep>
 
 </Remember>

@@ -16,8 +16,7 @@ head. Normalisation layers keep the numbers on that stream in range. They
 weigh almost nothing, and they cost almost nothing to run, but where they
 sit decides whether a deep model trains at all.
 
-- **Post-LN**, the original Transformer: normalise _after_ each residual
-  addition, $x \leftarrow \mathrm{LN}(x + f(x))$. Every norm rescales the
+- **Post-LN**, the original Transformer: normalise _after_ each residual addition, $x \leftarrow \mathrm{LN}(x + f(x))$, where $x$ is the residual stream, $f$ a sub-block (attention or feed-forward) and $\mathrm{LN}$ layer normalisation. Every norm rescales the
   whole stream, so whatever the embedding put there is shrunk again at each
   of the dozens of norms above it. Xiong et al. (2020) showed that at
   initialisation the gradients near the output are large, which is why
@@ -65,10 +64,10 @@ the top is $2^{-32}$. Raise the gain to 2 and pre-norm's stream doubles to
 
 <Layer kind="maths">
 
-Let $v_k$ be the stream's variance after $k$ sub-blocks, $v_0 = 1$, and let
+Let $v_k$ be the stream's variance after $k$ sub-blocks, $v_0 = 1$ (the embedding's), and let
 a sub-block add an output independent of the stream with variance $g^2$
 times its input's ($\gamma^2$ when its output is normalised and scaled by
-$\gamma$). Then, over $K = 2l$ sub-blocks:
+$\gamma$). Then, over $K = 2l$ sub-blocks ($l$ layers, each with an attention and a feed-forward sub-block):
 
 | Placement   | $v_k$            | update / stream                     | embedding share at the top |
 | ----------- | ---------------- | ----------------------------------- | -------------------------- |
@@ -176,8 +175,9 @@ shows the direction of each effect, not its size in any particular model.
 - Sandwich, reordered and QK-norm cap what each sub-block adds.
 
 <Keep>
-  Pre-norm: $x \leftarrow x + f(\mathrm{LN}(x))$; output norm: $x \leftarrow x +
-  \mathrm{LN}(f(x))$.
+  Pre-norm ($x$ the stream, $f$ a sub-block, $\mathrm{LN}$ a norm): $x
+  \leftarrow x + f(\mathrm{LN}(x))$; output norm: $x \leftarrow x + \mathrm{LN}
+  (f(x))$.
 </Keep>
 
 </Remember>
